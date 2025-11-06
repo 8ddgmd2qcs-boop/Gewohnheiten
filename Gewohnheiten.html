@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gewohnheiten Tracker</title>
+    <style>
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-slate-900-rgb: 19, 52, 59;
+            --color-gray-400-rgb: 119, 124, 124;
+            --color-gray-300-rgb: 167, 169, 169;
+            --color-gray-200-rgb: 245, 245, 245;
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: rgba(var(--color-slate-900-rgb), 1);
+            --color-text-secondary: rgba(var(--color-gray-400-rgb), 1);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-success-rgb: 33, 128, 141;
+            --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --radius-base: 8px;
+            --radius-lg: 12px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background: var(--color-charcoal-700);
+                --color-surface: var(--color-charcoal-800);
+                --color-text: var(--color-gray-200);
+                --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+                --color-primary: var(--color-teal-300);
+                --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
+                --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+                --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+            }
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: var(--font-family-base);
+            background: var(--color-background);
+            color: var(--color-text);
+            padding: var(--space-20);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: var(--space-24);
+            text-align: center;
+        }
+
+        .section {
+            background: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-20);
+            margin-bottom: var(--space-20);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: var(--space-16);
+            color: var(--color-text);
+        }
+
+        .habit-form {
+            display: flex;
+            gap: var(--space-12);
+            margin-bottom: var(--space-20);
+        }
+
+        .habit-form input {
+            flex: 1;
+            padding: var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            background: var(--color-background);
+            color: var(--color-text);
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: var(--space-12) var(--space-20);
+            border: none;
+            border-radius: var(--radius-base);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--color-secondary);
+            color: var(--color-text);
+        }
+
+        .btn-secondary:hover {
+            opacity: 0.8;
+        }
+
+        .habits-list {
+            display: grid;
+            gap: var(--space-12);
+        }
+
+        .habit-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-16);
+            background: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+        }
+
+        .habit-info {
+            display: flex;
+            align-items: center;
+            gap: var(--space-12);
+            flex: 1;
+        }
+
+        .habit-checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: var(--color-primary);
+        }
+
+        .habit-name {
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .habit-stats {
+            display: flex;
+            align-items: center;
+            gap: var(--space-16);
+            color: var(--color-text-secondary);
+            font-size: 14px;
+        }
+
+        .streak {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-delete {
+            padding: var(--space-8) var(--space-12);
+            background: rgba(var(--color-success-rgb), 0.1);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            color: var(--color-text);
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-delete:hover {
+            background: rgba(255, 84, 89, 0.2);
+        }
+
+        .date-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-12);
+            margin-bottom: var(--space-20);
+        }
+
+        .date-selector button {
+            padding: var(--space-8) var(--space-16);
+            background: var(--color-secondary);
+            border: none;
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--color-text);
+        }
+
+        .date-selector button:hover {
+            opacity: 0.8;
+        }
+
+        .current-date {
+            font-weight: 600;
+            font-size: 16px;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        .chart-container {
+            margin-top: var(--space-20);
+            padding: var(--space-16);
+            background: var(--color-background);
+            border-radius: var(--radius-base);
+        }
+
+        canvas {
+            max-width: 100%;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-16);
+            margin-bottom: var(--space-20);
+        }
+
+        .stat-card {
+            padding: var(--space-16);
+            background: var(--color-background);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--space-24);
+            color: var(--color-text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            body { padding: var(--space-12); }
+            .habit-form { flex-direction: column; }
+            .habit-stats { flex-direction: column; gap: var(--space-8); }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Gewohnheiten Tracker</h1>
+
+        <div class="section">
+            <h2>Neue Gewohnheit hinzufügen</h2>
+            <div class="habit-form">
+                <input type="text" id="habitInput" placeholder="z.B. Sport, Lesen, Meditation...">
+                <button class="btn btn-primary" onclick="addHabit()">Hinzufügen</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Heutige Gewohnheiten</h2>
+            <div class="date-selector">
+                <button onclick="changeDate(-1)">← Vorheriger Tag</button>
+                <div class="current-date" id="currentDate"></div>
+                <button onclick="changeDate(1)">Nächster Tag →</button>
+            </div>
+            <div id="habitsList" class="habits-list"></div>
+        </div>
+
+        <div class="section">
+            <h2>Statistiken</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalHabits">0</div>
+                    <div class="stat-label">Gewohnheiten insgesamt</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completedToday">0</div>
+                    <div class="stat-label">Heute erledigt</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completionRate">0%</div>
+                    <div class="stat-label">Abschlussquote (30 Tage)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="longestStreak">0</div>
+                    <div class="stat-label">Längste Serie</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="progressChart"></canvas>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Gewohnheiten-Verlauf</h2>
+            <div class="chart-container">
+                <canvas id="habitChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        let habits = [];
+        let habitData = {};
+        let currentDate = new Date();
+        let progressChart = null;
+        let habitChart = null;
+
+        function initApp() {
+            loadData();
+            updateDate();
+            renderHabits();
+            renderStats();
+            renderCharts();
+        }
+
+        function loadData() {
+            const savedHabits = window.habits || [];
+            const savedData = window.habitData || {};
+            habits = savedHabits;
+            habitData = savedData;
+        }
+
+        function saveData() {
+            window.habits = habits;
+            window.habitData = habitData;
+        }
+
+        function addHabit() {
+            const input = document.getElementById('habitInput');
+            const habitName = input.value.trim();
+            
+            if (!habitName) {
+                alert('Bitte geben Sie einen Gewohnheitsnamen ein.');
+                return;
+            }
+
+            if (habits.includes(habitName)) {
+                alert('Diese Gewohnheit existiert bereits.');
+                return;
+            }
+
+            habits.push(habitName);
+            habitData[habitName] = {};
+            input.value = '';
+            saveData();
+            renderHabits();
+            renderStats();
+            renderCharts();
+        }
+
+        function deleteHabit(habitName) {
+            if (confirm(`Möchten Sie "${habitName}" wirklich löschen?`)) {
+                habits = habits.filter(h => h !== habitName);
+                delete habitData[habitName];
+                saveData();
+                renderHabits();
+                renderStats();
+                renderCharts();
+            }
+        }
+
+        function toggleHabit(habitName, checked) {
+            const dateKey = getDateKey(currentDate);
+            if (!habitData[habitName]) {
+                habitData[habitName] = {};
+            }
+            habitData[habitName][dateKey] = checked;
+            saveData();
+            renderStats();
+            renderCharts();
+        }
+
+        function getDateKey(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function changeDate(days) {
+            currentDate.setDate(currentDate.getDate() + days);
+            updateDate();
+            renderHabits();
+        }
+
+        function updateDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = 
+                currentDate.toLocaleDateString('de-DE', options);
+        }
+
+        function renderHabits() {
+            const container = document.getElementById('habitsList');
+            const dateKey = getDateKey(currentDate);
+
+            if (habits.length === 0) {
+                container.innerHTML = '<div class="empty-state">Noch keine Gewohnheiten hinzugefügt. Fügen Sie oben Ihre erste Gewohnheit hinzu!</div>';
+                return;
+            }
+
+            container.innerHTML = habits.map(habit => {
+                const isChecked = habitData[habit]?.[dateKey] || false;
+                const streak = calculateStreak(habit);
+                const completionRate = calculateCompletionRate(habit);
+
+                return `
+                    <div class="habit-item">
+                        <div class="habit-info">
+                            <input type="checkbox" class="habit-checkbox" 
+                                ${isChecked ? 'checked' : ''}
+                                onchange="toggleHabit('${habit}', this.checked)">
+                            <span class="habit-name">${habit}</span>
+                        </div>
+                        <div class="habit-stats">
+                            <span class="streak">🔥 ${streak} Tage</span>
+                            <span>${completionRate}%</span>
+                            <button class="btn-delete" onclick="deleteHabit('${habit}')">Löschen</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function calculateStreak(habitName) {
+            let streak = 0;
+            const today = new Date();
+            const data = habitData[habitName] || {};
+
+            for (let i = 0; i < 365; i++) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateKey = getDateKey(date);
+
+                if (data[dateKey]) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+
+            return streak;
+        }
+
+        function calculateCompletionRate(habitName) {
+            const data = habitData[habitName] || {};
+            const values = Object.values(data);
+            if (values.length === 0) return 0;
+            const completed = values.filter(v => v).length;
+            return Math.round((completed / values.length) * 100);
+        }
+
+        function renderStats() {
+            const dateKey = getDateKey(currentDate);
+            const completedToday = habits.filter(h => habitData[h]?.[dateKey]).length;
+            
+            document.getElementById('totalHabits').textContent = habits.length;
+            document.getElementById('completedToday').textContent = completedToday;
+
+            // Calculate 30-day completion rate
+            let totalChecks = 0;
+            let totalPossible = 0;
+            const today = new Date();
+
+            for (let i = 0; i < 30; i++) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateKey = getDateKey(date);
+
+                habits.forEach(habit => {
+                    totalPossible++;
+                    if (habitData[habit]?.[dateKey]) {
+                        totalChecks++;
+                    }
+                });
+            }
+
+            const rate = totalPossible > 0 ? Math.round((totalChecks / totalPossible) * 100) : 0;
+            document.getElementById('completionRate').textContent = rate + '%';
+
+            // Calculate longest streak
+            let longest = 0;
+            habits.forEach(habit => {
+                const streak = calculateStreak(habit);
+                if (streak > longest) longest = streak;
+            });
+            document.getElementById('longestStreak').textContent = longest;
+        }
+
+        function renderCharts() {
+            renderProgressChart();
+            renderHabitChart();
+        }
+
+        function renderProgressChart() {
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            
+            const last30Days = [];
+            const completionData = [];
+            const today = new Date();
+
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateKey = getDateKey(date);
+                
+                last30Days.push(date.toLocaleDateString('de-DE', { month: 'short', day: 'numeric' }));
+                
+                let completed = 0;
+                habits.forEach(habit => {
+                    if (habitData[habit]?.[dateKey]) {
+                        completed++;
+                    }
+                });
+                
+                const rate = habits.length > 0 ? (completed / habits.length) * 100 : 0;
+                completionData.push(Math.round(rate));
+            }
+
+            if (progressChart) {
+                progressChart.destroy();
+            }
+
+            progressChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: last30Days,
+                    datasets: [{
+                        label: 'Tägliche Abschlussquote (%)',
+                        data: completionData,
+                        borderColor: 'rgb(33, 128, 141)',
+                        backgroundColor: 'rgba(33, 128, 141, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Gewohnheiten-Abschluss (Letzte 30 Tage)'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderHabitChart() {
+            const ctx = document.getElementById('habitChart').getContext('2d');
+            
+            const habitNames = habits.slice();
+            const habitRates = habitNames.map(habit => calculateCompletionRate(habit));
+
+            if (habitChart) {
+                habitChart.destroy();
+            }
+
+            habitChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: habitNames,
+                    datasets: [{
+                        label: 'Abschlussquote (%)',
+                        data: habitRates,
+                        backgroundColor: 'rgba(33, 128, 141, 0.7)',
+                        borderColor: 'rgb(33, 128, 141)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Abschlussquote pro Gewohnheit'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Enter key support
+        document.getElementById('habitInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addHabit();
+            }
+        });
+
+        // Initialize app
+        initApp();
+    </script>
+</body>
+</html>
